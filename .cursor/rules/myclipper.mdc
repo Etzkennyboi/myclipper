@@ -1,0 +1,7 @@
+---
+description: MyClipper zero-API-key video clipping, boundary refinement, and viral neon-glow captioning workflow
+globs:
+alwaysApply: true
+---
+
+When the user asks to clip shorts from a YouTube/Bilibili URL or local video, add captions to a clip, or refine/verify video clips, read and follow `skills/myclipper/SKILL.md` and `AGENTS.md`.

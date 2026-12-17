@@ -1,0 +1,56 @@
+{
+  "clips": [
+    {
+      "id": "clip1_qa_jumpcut_example",
+      "title": "What Does It Mean to Be a Real Man?",
+      "scenes": [
+        {
+          "start": 3826.8,
+          "end": 3831.0,
+          "label": "Host question hook",
+          "start_text": "What does it mean to be a real man",
+          "end_text": "to be a real man"
+        },
+        {
+          "start": 3840.0,
+          "end": 3884.0,
+          "label": "Story and payoff",
+          "start_text": "The only thing",
+          "end_text": "That's how you become a king"
+        }
+      ],
+      "hook": "What does it mean to be a real man?",
+      "cover_title": "How You Become a King",
+      "caption": "Self-contained 2-scene Q&A jump-cut example with exact start_text and end_text anchors.",
+      "tags": [
+        "podcast",
+        "mindset",
+        "shorts"
+      ]
+    },
+    {
+      "id": "clip2_single_scene_example",
+      "title": "Not Everything Is a Grand Slam",
+      "start": 2859.5,
+      "end": 2906.0,
+      "start_text": "I remember I had an acting teacher",
+      "end_text": "all be notes",
+      "hook": "If everything matters, nothing has significance",
+      "cover_title": "No Song, Just Notes",
+      "caption": "Single-scene standalone story example with word-level boundary anchors.",
+      "tags": [
+        "lifeadvice",
+        "perspective",
+        "shorts"
+      ]
+    }
+  ],
+  "platforms": [
+    "youtube_shorts"
+  ],
+  "template": "neon_glow_caps",
+  "subtitles": true,
+  "dynamic_captions": true,
+  "snap_boundaries": false,
+  "brand_outro": false
+}
