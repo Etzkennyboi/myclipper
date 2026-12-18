@@ -100,7 +100,8 @@
     }
     var mask = [];
     for (var j = 0; j < tokens.length; j++) {
-      mask.push(hasExplicit ? !!tokens[j].marked : !!POWER_WORDS[cleanKey(tokens[j].text)]);
+      var isNumOrMoney = /\d/.test(tokens[j].text);
+      mask.push(hasExplicit ? !!tokens[j].marked : (!!POWER_WORDS[cleanKey(tokens[j].text)] || isNumOrMoney));
     }
     return mask;
   }
@@ -110,7 +111,6 @@
   function buildTspans(upperWords, mask, mode, redFill, baseFontSz, bigFontSz, activeWordIdx) {
     var out = '';
     for (var i = 0; i < upperWords.length; i++) {
-      var prefix = i > 0 ? ' ' : '';
       var isRed = !!mask[i];
       var isSpoken = i <= activeWordIdx;
       var sz = isRed ? bigFontSz : baseFontSz;
@@ -129,7 +129,8 @@
       out += '<tspan font-size="' + sz + '" fill="' + fill + '" fill-opacity="' + op + '">'
         + esc(upperWords[i]) + '</tspan>';
       if (i < upperWords.length - 1) {
-        out += '<tspan font-size="' + baseFontSz + '" fill="none"> </tspan>';
+        // Non-breaking space (\u00A0) is never collapsed by SVG/Chromium between mixed font-size tspans
+        out += '<tspan font-size="' + baseFontSz + '" fill-opacity="0">\u00A0</tspan>';
       }
     }
     return out;

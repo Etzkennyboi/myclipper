@@ -757,17 +757,24 @@ def build_dynamic_caption_cues(
     })
 
     cues: list[dict[str, Any]] = []
+    prev_ended_sentence = True
     for idx_g, grp in enumerate(groups):
         c_start = round(max(start_sec, grp[0].start), 3)
         c_end = round(min(end_sec, max(grp[-1].end, c_start + 0.12)), 3)
         text = " ".join(w.word for w in grp).strip()
+        # Fix Whisper hyphen splits like "self -aware" -> "self-aware"
+        text = re.sub(r"\s+-([A-Za-z0-9])", r"-\1", text)
         if not text or c_end <= c_start:
             continue
         dur = c_end - c_start
         norm_phrase = re.sub(r"[^a-z0-9\s-]+", "", text.lower()).strip()
         # Drop isolated ultra-short backchannel interjections (< 0.35s) so they never flash for 0.1s.
         if dur < 0.35 and norm_phrase in _BACKCHANNEL_FILLERS:
+            prev_ended_sentence = True
             continue
+        if prev_ended_sentence and text and text[0].islower():
+            text = text[0].upper() + text[1:]
+        prev_ended_sentence = bool(_SENTENCE_END_RE.search(text))
         # Otherwise extend short standalone cues up to 0.40s into trailing silence (without overlapping next cue).
         if dur < 0.40:
             next_start = groups[idx_g + 1][0].start if idx_g + 1 < len(groups) else end_sec
