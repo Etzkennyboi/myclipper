@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""MyClipper portable helper CLI (doctor + multi-clip 720p section clip-url)."""
+"""MyClipper portable, location-independent CLI (doctor, ingest, refine, render, caption, verify, clip-url)."""
 from __future__ import annotations
 
 import argparse
 import json
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -17,18 +18,23 @@ def _detect_default_repo() -> Path:
     env_repo = os.environ.get("MYCLIPPER_REPO")
     if env_repo:
         return Path(env_repo).expanduser().resolve()
-    # When living inside <repo>/skills/myclipper/scripts/myclipper_cli.py
-    candidate = SKILL_ROOT.parent.parent
-    if (candidate / "backend").is_dir():
-        return candidate
+    home_file = Path.home() / ".myclipper_home"
+    if home_file.is_file():
+        saved = Path(home_file.read_text(encoding="utf-8").strip()).expanduser()
+        if (saved / "backend").is_dir():
+            return saved.resolve()
+    # Inside <repo>/.claude/skills/myclipper/scripts/myclipper_cli.py
+    for parent in SKILL_ROOT.parents:
+        if (parent / "backend").is_dir():
+            return parent.resolve()
     if (Path.cwd() / "backend").is_dir():
         return Path.cwd().resolve()
-    return candidate
+    return SKILL_ROOT.parent.parent
 
 
 DEFAULT_REPO = _detect_default_repo()
 DEFAULT_DATA_DIR = Path(os.environ.get("MYCLIPPER_DATA_DIR", str(DEFAULT_REPO / "data")))
-DEFAULT_OUT_DIR = Path(os.environ.get("MYCLIPPER_OUT_DIR", str(DEFAULT_REPO / "exports")))
+DEFAULT_OUT_DIR = Path(os.environ.get("MYCLIPPER_OUT_DIR", str(Path.cwd() / "exports")))
 
 
 def _bootstrap_env(repo: Path, data_dir: Path) -> None:
@@ -38,13 +44,33 @@ def _bootstrap_env(repo: Path, data_dir: Path) -> None:
 
 
 def _ensure_bundled_template(data_dir: Path) -> bool:
-    src = SKILL_ROOT / "resources" / "neon_glow_caps"
+    src = SKILL_ROOT / "assets" / "neon_glow_caps"
     dst = data_dir / "templates" / "neon_glow_caps"
     if not dst.is_dir() and src.is_dir():
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(src, dst)
         return True
     return False
+
+
+def _venv_python(repo: Path) -> str:
+    for rel in (".venv/Scripts/python.exe", ".venv/bin/python"):
+        cand = repo / rel
+        if cand.is_file():
+            return str(cand)
+    return sys.executable
+
+
+def _passthrough_backend_cli(args: argparse.Namespace, extra: list[str]) -> int:
+    repo = Path(args.repo).expanduser().resolve()
+    data_dir = Path(args.data_dir).expanduser().resolve()
+    _ensure_bundled_template(data_dir)
+    py = _venv_python(repo)
+    cmd = [py, "-m", "backend.cli", "--data-dir", str(data_dir), *extra]
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(repo) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    res = subprocess.run(cmd, cwd=str(repo), env=env)
+    return int(res.returncode)
 
 
 def cmd_doctor(args: argparse.Namespace) -> int:
@@ -200,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
 
     cu = sub.add_parser("clip-url", help="Download 720p sections, X-Ray, refine, render, and verify 1-10+ clips")
     cu.add_argument("url", help="YouTube or Bilibili URL")
-    cu.add_argument("--project-id", required=True, help="project_id returned by autoclip ingest --fast-url")
+    cu.add_argument("--project-id", required=True, help="project_id returned by ingest --fast-url")
     cu.add_argument("--plan", required=True, help="Path to plan JSON with 1-10+ clips")
     cu.add_argument("--max-height", type=int, default=720, help="Max download height (default 720)")
     cu.add_argument("--pad-sec", type=float, default=8.0, help="Section padding seconds (default 8.0)")
@@ -214,7 +240,11 @@ def main(argv: list[str] | None = None) -> int:
     cu.add_argument("--no-loudnorm", action="store_true", help="Skip -14 LUFS loudness normalization")
     cu.set_defaults(func=cmd_clip_url)
 
-    args = parser.parse_args(argv)
+    for passthrough_cmd in ("ingest", "refine", "render", "caption", "verify", "xray"):
+        p = sub.add_parser(passthrough_cmd, add_help=False)
+        p.set_defaults(func=lambda a, _c=passthrough_cmd, _rest=None: _passthrough_backend_cli(a, [_c, *unknown]))
+
+    args, unknown = parser.parse_known_args(argv)
     return int(args.func(args))
 
 

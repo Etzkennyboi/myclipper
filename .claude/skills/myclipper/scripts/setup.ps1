@@ -5,8 +5,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 $SkillRoot = Split-Path -Parent $PSScriptRoot
-if (-not $RepoDir) { $RepoDir = Split-Path -Parent (Split-Path -Parent $SkillRoot) }
+if (-not $RepoDir) { $RepoDir = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $SkillRoot)) }
 if (-not $DataDir) { $DataDir = Join-Path $RepoDir "data" }
+[System.IO.File]::WriteAllText((Join-Path $HOME ".myclipper_home"), $RepoDir)
 
 $VenvDir = Join-Path $RepoDir ".venv"
 $VenvPy = Join-Path $VenvDir "Scripts\python.exe"
@@ -23,7 +24,7 @@ Write-Host "[MyClipper] Installing dependencies (requirements + OpenCV 4.x + Pla
 & $VenvPy -m pip install -q --no-deps -e $RepoDir
 
 Write-Host "[MyClipper] Installing bundled neon_glow_caps template -> $DataDir\templates\neon_glow_caps"
-$SrcTmpl = Join-Path $SkillRoot "resources\neon_glow_caps"
+$SrcTmpl = Join-Path $SkillRoot "assets\neon_glow_caps"
 $DstParent = Join-Path $DataDir "templates"
 New-Item -ItemType Directory -Force -Path $DstParent | Out-Null
 Copy-Item -Path $SrcTmpl -Destination $DstParent -Recurse -Force

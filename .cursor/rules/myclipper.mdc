@@ -4,4 +4,4 @@ globs:
 alwaysApply: true
 ---
 
-When the user asks to clip shorts from a YouTube/Bilibili URL or local video, add captions to a clip, or refine/verify video clips, read and follow `skills/myclipper/SKILL.md` and `AGENTS.md`.
+When the user asks to clip shorts from a YouTube/Bilibili URL or local video, add captions to a clip, or refine/verify video clips, read and follow `.claude/skills/myclipper/SKILL.md` and `AGENTS.md`.

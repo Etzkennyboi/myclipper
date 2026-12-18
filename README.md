@@ -25,14 +25,14 @@ Drop any **YouTube/Bilibili link** or **local video** and let your agent act as 
 ```powershell
 git clone https://github.com/Etzkennyboi/myclipper.git
 cd myclipper
-.\skills\myclipper\scripts\setup.ps1
+.\.claude\skills\myclipper\scripts\setup.ps1
 ```
 
 **macOS / Linux:**
 ```bash
 git clone https://github.com/Etzkennyboi/myclipper.git
 cd myclipper
-bash ./skills/myclipper/scripts/setup.sh
+bash ./.claude/skills/myclipper/scripts/setup.sh
 ```
 
 > **Prerequisite:** `ffmpeg` (with `libass`) and Python 3.10+ installed on PATH.
@@ -43,10 +43,10 @@ MyClipper ships standard entrypoints so every major agent discovers and understa
 
 | Agent | How It Discovers MyClipper |
 |---|---|
-| **Claude Code** | Reads `CLAUDE.md` + `skills/myclipper/SKILL.md` automatically (or install via `npx skills add Etzkennyboi/myclipper`) |
-| **Codex / ChatGPT / OpenCode** | Reads `AGENTS.md` + `skills/myclipper/SKILL.md` automatically |
-| **Cursor** | Reads `.cursor/rules/myclipper.mdc` + `skills/myclipper/SKILL.md` automatically |
-| **Antigravity / Gemini CLI** | Copy `skills/myclipper/` into `~/.gemini/config/skills/myclipper/` (or open the repo as workspace) |
+| **Claude Code** | Auto-discovers `.claude/skills/myclipper/SKILL.md` (`/myclipper`) + `CLAUDE.md` |
+| **Codex / ChatGPT / OpenCode** | Reads `AGENTS.md` + `.claude/skills/myclipper/SKILL.md` automatically |
+| **Cursor** | Reads `.cursor/rules/myclipper.mdc` + `.claude/skills/myclipper/SKILL.md` automatically |
+| **Antigravity / Gemini CLI** | Copy `.claude/skills/myclipper/` into `~/.gemini/config/skills/myclipper/` (or open the repo) |
 
 ---
 

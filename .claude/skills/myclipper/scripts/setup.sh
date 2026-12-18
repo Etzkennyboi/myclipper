@@ -3,8 +3,9 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-REPO_DIR="${MYCLIPPER_REPO:-$(cd "$SKILL_ROOT/../.." && pwd)}"
+REPO_DIR="${MYCLIPPER_REPO:-$(cd "$SKILL_ROOT/../../.." && pwd)}"
 DATA_DIR="${MYCLIPPER_DATA_DIR:-$REPO_DIR/data}"
+echo "$REPO_DIR" > "$HOME/.myclipper_home"
 VENV_DIR="$REPO_DIR/.venv"
 
 if [ ! -x "$VENV_DIR/bin/python" ]; then
@@ -21,7 +22,7 @@ echo "[MyClipper] Installing dependencies (requirements + OpenCV 4.x + Playwrigh
 
 echo "[MyClipper] Installing bundled neon_glow_caps template -> $DATA_DIR/templates/neon_glow_caps"
 mkdir -p "$DATA_DIR/templates"
-cp -R "$SKILL_ROOT/resources/neon_glow_caps" "$DATA_DIR/templates/"
+cp -R "$SKILL_ROOT/assets/neon_glow_caps" "$DATA_DIR/templates/"
 if [ -d "$REPO_DIR/templates-catalog/_shared" ]; then
   cp -R "$REPO_DIR/templates-catalog/_shared" "$DATA_DIR/templates/"
 fi
