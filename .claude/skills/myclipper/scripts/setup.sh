@@ -9,8 +9,8 @@ echo "$REPO_DIR" > "$HOME/.myclipper_home"
 VENV_DIR="$REPO_DIR/.venv"
 
 if [ ! -x "$VENV_DIR/bin/python" ]; then
-  echo "[MyClipper] Creating Python virtual environment at $VENV_DIR..."
-  python3 -m venv "$VENV_DIR"
+  echo "[MyClipper] Creating Python virtual environment (reusing system packages) at $VENV_DIR..."
+  python3 -m venv --system-site-packages "$VENV_DIR"
 fi
 
 PY="$VENV_DIR/bin/python"

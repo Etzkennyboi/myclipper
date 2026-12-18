@@ -13,8 +13,8 @@ $VenvDir = Join-Path $RepoDir ".venv"
 $VenvPy = Join-Path $VenvDir "Scripts\python.exe"
 
 if (-not (Test-Path $VenvPy)) {
-    Write-Host "[MyClipper] Creating Python virtual environment at $VenvDir..."
-    python -m venv $VenvDir
+    Write-Host "[MyClipper] Creating Python virtual environment (reusing system packages) at $VenvDir..."
+    python -m venv --system-site-packages $VenvDir
 }
 
 Write-Host "[MyClipper] Installing dependencies (requirements + OpenCV 4.x + Playwright + pysubs2)..."
